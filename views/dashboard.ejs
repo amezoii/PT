@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard &middot; Pentest Report Normalizer</title>
+  <link rel="stylesheet" href="/style.css">
+  <% if (processing) { %><meta http-equiv="refresh" content="5"><% } %>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <p class="brand">Pentest <span>Normalizer</span></p>
+      <div>
+        <span class="muted" style="color:#cbd5e1;margin-right:12px;"><%= email %></span>
+        <form method="post" action="/logout" style="display:inline;">
+          <button class="btn ghost" type="submit">Log out</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Upload a pentest report</h2>
+      <p class="hint">Accepted: PDF, DOCX, TXT, Markdown, XML / .nessus (Nessus, Burp), JSON. Max 25&nbsp;MB. We'll translate the findings into plain English and generate a readout PDF.</p>
+      <% if (uploadError) { %><div class="error"><%= uploadError %></div><% } %>
+      <form method="post" action="/upload" enctype="multipart/form-data" class="uploader">
+        <input type="file" name="report" required
+               accept=".pdf,.docx,.txt,.md,.markdown,.text,.xml,.nessus,.json">
+        <button class="btn" type="submit">Upload &amp; translate</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Your reports</h2>
+      <% if (processing) { %><p class="hint">A report is being processed — this page refreshes automatically.</p><% } %>
+      <% if (reports.length === 0) { %>
+        <p class="empty">No reports yet. Upload one above to get started.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr><th>File</th><th>Uploaded</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <% reports.forEach(function(r) { %>
+              <tr>
+                <td>
+                  <%= r.original_name %>
+                  <% if (r.status === 'error' && r.error_message) { %>
+                    <div class="errmsg"><%= r.error_message %></div>
+                  <% } %>
+                </td>
+                <td class="muted"><%= r.created_at %></td>
+                <td><span class="status <%= r.status %>"><%= r.status %></span></td>
+                <td>
+                  <% if (r.status === 'done') { %>
+                    <a class="rowlink" href="/reports/<%= r.id %>" target="_blank">View</a>
+                    &nbsp;&middot;&nbsp;
+                    <a class="rowlink" href="/reports/<%= r.id %>/pdf">PDF</a>
+                  <% } else if (r.status === 'error') { %>
+                    <span class="muted">—</span>
+                  <% } else { %>
+                    <span class="muted">working…</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>
