@@ -1,0 +1,143 @@
+import { join } from 'node:path';
+import { chromium } from 'playwright';
+import { REPORT_DIR } from './db.js';
+import { NORMALIZER_MODEL } from './normalize.js';
+
+const SEVERITY_COLORS = {
+  Critical: '#7c1d1d',
+  High: '#b91c1c',
+  Medium: '#c2610c',
+  Low: '#1d6fb8',
+  Informational: '#4b5563',
+};
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function badge(severity) {
+  const color = SEVERITY_COLORS[severity] || SEVERITY_COLORS.Informational;
+  return `<span class="badge" style="background:${color}">${esc(severity)}</span>`;
+}
+
+/**
+ * Build a full standalone HTML document for the plain-English readout.
+ * Used both for the on-screen view and as the source for the PDF.
+ */
+export function buildReportHtml(data, meta = {}) {
+  const findings = Array.isArray(data.findings) ? data.findings : [];
+  const nextSteps = Array.isArray(data.recommended_next_steps) ? data.recommended_next_steps : [];
+  const glossary = Array.isArray(data.glossary) ? data.glossary : [];
+
+  const findingsHtml = findings.length
+    ? findings
+        .map(
+          (f, i) => `
+      <section class="finding">
+        <h3><span class="num">${i + 1}</span> ${esc(f.plain_title)} ${badge(f.severity)}</h3>
+        <p class="tech">Technical name: ${esc(f.technical_title)}</p>
+        <div class="grid">
+          <div><h4>What it means</h4><p>${esc(f.what_it_means)}</p></div>
+          <div><h4>Why it matters</h4><p>${esc(f.why_it_matters)}</p></div>
+          <div><h4>A way to picture it</h4><p>${esc(f.analogy)}</p></div>
+          <div><h4>How to fix it</h4><p>${esc(f.how_to_fix)}</p></div>
+        </div>
+        <p class="affected"><strong>Affected:</strong> ${esc(f.affected)}</p>
+      </section>`
+        )
+        .join('')
+    : '<p class="empty">No security findings were identified in this document.</p>';
+
+  const nextStepsHtml = nextSteps.length
+    ? `<ol>${nextSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`
+    : '<p class="empty">No specific next steps were provided.</p>';
+
+  const glossaryHtml = glossary.length
+    ? `<dl>${glossary.map((g) => `<dt>${esc(g.term)}</dt><dd>${esc(g.definition)}</dd>`).join('')}</dl>`
+    : '';
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(data.report_title || 'Security Readout')}</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #1f2933; line-height: 1.55; margin: 0; padding: 40px; max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 34px 0 12px; border-bottom: 2px solid #e4e7eb; padding-bottom: 6px; }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #6b7280; margin: 12px 0 4px; }
+  p { margin: 4px 0; }
+  .subtitle { color: #6b7280; font-size: 13px; margin-bottom: 20px; }
+  .summary { background: #f5f7fa; border: 1px solid #e4e7eb; border-radius: 10px; padding: 18px 20px; }
+  .risk-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .badge { color: #fff; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
+  .finding { border: 1px solid #e4e7eb; border-radius: 10px; padding: 18px 20px; margin: 14px 0; page-break-inside: avoid; }
+  .finding h3 { display: flex; align-items: center; gap: 8px; }
+  .num { background: #1f2933; color: #fff; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+  .tech { color: #9aa5b1; font-size: 12px; font-style: italic; margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
+  .affected { margin-top: 12px; font-size: 13px; color: #52606d; }
+  .empty { color: #9aa5b1; font-style: italic; }
+  ol { padding-left: 20px; } ol li { margin: 6px 0; }
+  dl { margin: 0; } dt { font-weight: 700; margin-top: 10px; } dd { margin: 2px 0 0; color: #52606d; }
+  footer { margin-top: 40px; padding-top: 14px; border-top: 1px solid #e4e7eb; color: #9aa5b1; font-size: 11px; }
+</style>
+</head>
+<body>
+  <h1>${esc(data.report_title || 'Security Readout')}</h1>
+  <p class="subtitle">Plain-English readout${meta.originalName ? ' of ' + esc(meta.originalName) : ''}${meta.date ? ' &middot; ' + esc(meta.date) : ''}</p>
+
+  <div class="summary">
+    <h4>Executive summary</h4>
+    <p>${esc(data.executive_summary)}</p>
+    <div class="risk-row"><strong>Overall risk:</strong> ${badge(data.overall_risk)}</div>
+    <p style="margin-top:6px;color:#52606d;">${esc(data.overall_risk_rationale)}</p>
+  </div>
+
+  <h2>Findings (${findings.length})</h2>
+  ${findingsHtml}
+
+  <h2>Recommended next steps</h2>
+  ${nextStepsHtml}
+
+  ${glossaryHtml ? `<h2>Glossary</h2>${glossaryHtml}` : ''}
+
+  <footer>Generated by Pentest Report Normalizer using ${esc(NORMALIZER_MODEL)}. This is an automated plain-language translation — verify against the original report before acting.</footer>
+</body>
+</html>`;
+}
+
+/**
+ * Render the readout HTML to a PDF file using Playwright/Chromium.
+ * @returns {Promise<string>} the PDF filename written into REPORT_DIR
+ */
+export async function generatePdf(data, meta = {}) {
+  const html = buildReportHtml(data, meta);
+  const pdfName = `readout-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.pdf`;
+  const outPath = join(REPORT_DIR, pdfName);
+
+  // In most environments Playwright resolves its own bundled browser. Some
+  // hosts ship a pre-installed Chromium at a fixed path — point at it with
+  // PLAYWRIGHT_CHROMIUM_EXECUTABLE to skip the download.
+  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || undefined;
+  const browser = await chromium.launch({ executablePath, args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle' });
+    await page.pdf({
+      path: outPath,
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '18mm', bottom: '18mm', left: '14mm', right: '14mm' },
+    });
+  } finally {
+    await browser.close();
+  }
+  return pdfName;
+}

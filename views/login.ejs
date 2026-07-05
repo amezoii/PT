@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in &middot; Pentest Report Normalizer</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="card">
+      <p class="brand">Pentest <span>Normalizer</span></p>
+      <p class="tagline">Turn technical security reports into plain English.</p>
+      <% if (error) { %><div class="error"><%= error %></div><% } %>
+      <form method="post" action="/login">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" required autofocus>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" required>
+        <button class="btn block" type="submit">Sign in</button>
+      </form>
+      <p class="switch">No account? <a href="/register">Create one</a></p>
+    </div>
+  </div>
+</body>
+</html>
