@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BrickIdeas</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">▦</span>
+        <div>
+          <h1>BrickIdeas</h1>
+          <p class="sub">Load the sets you own, get things to build with them.</p>
+        </div>
+      </div>
+      <div id="status-pills" class="pills"></div>
+    </header>
+
+    <main>
+      <!-- ------------------------------ collection ------------------------------ -->
+      <section class="panel" id="collection-panel">
+        <h2>My sets</h2>
+
+        <form id="add-set-form" class="add-row">
+          <input
+            id="set-input"
+            type="text"
+            placeholder="Set number, e.g. 75192"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" id="add-btn">Add set</button>
+        </form>
+        <p class="hint" id="add-hint"></p>
+
+        <div id="sets-list" class="sets-list">
+          <p class="empty">No sets yet. Add one above to get started.</p>
+        </div>
+
+        <div id="collection-summary" class="summary"></div>
+      </section>
+
+      <!-- -------------------------------- ideas -------------------------------- -->
+      <section class="panel" id="ideas-panel">
+        <h2>What can I build?</h2>
+
+        <div class="controls">
+          <div class="control">
+            <label for="engine">Ideas from</label>
+            <select id="engine">
+              <option value="templates">Built-in build library</option>
+              <option value="claude">Claude (original ideas)</option>
+              <option value="both">Both</option>
+            </select>
+          </div>
+
+          <div class="control" id="theme-control" hidden>
+            <label for="theme">Theme (optional)</label>
+            <input id="theme" type="text" placeholder="e.g. space, animals, something for a 5-year-old" />
+          </div>
+
+          <label class="checkbox">
+            <input type="checkbox" id="include-partial" checked />
+            Include builds I'm a few pieces short on
+          </label>
+
+          <button id="ideas-btn" class="primary">Get ideas</button>
+        </div>
+
+        <div id="warnings" class="warnings"></div>
+        <div id="ideas" class="ideas">
+          <p class="empty">Add a set, then press <strong>Get ideas</strong>.</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
