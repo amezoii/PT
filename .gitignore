@@ -1,5 +1,5 @@
 __pycache__/
 *.pyc
 .env
-brickideas.db
+bodhis_bricks.db
 .pytest_cache/

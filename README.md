@@ -1,8 +1,8 @@
-# BrickIdeas
+# Bodhi's Bricks
 
 Load the LEGO sets you own, and get things to build out of everything in the pile.
 
-Type in a set number and BrickIdeas pulls the real part list from Rebrickable. Add
+Type in a set number and Bodhi's Bricks pulls the real part list from Rebrickable. Add
 as many sets as you like — the parts are pooled into one combined inventory, and
 every idea is matched against what you actually own. Each idea comes with a part
 list (with photos and colours) and text build steps that name the specific bricks

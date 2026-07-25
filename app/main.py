@@ -15,13 +15,14 @@ from . import claude_ideas, config, db, ideas as ideas_mod, rebrickable
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     db.init()
     yield
 
 
-app = FastAPI(title="BrickIdeas", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="Bodhi's Bricks", version="1.0.0", lifespan=lifespan)
 
 
 # --- request models ---------------------------------------------------------

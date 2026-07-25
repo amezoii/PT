@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-os.environ["BRICKIDEAS_OFFLINE"] = "1"
-os.environ["BRICKIDEAS_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
+os.environ["BODHIS_BRICKS_OFFLINE"] = "1"
+os.environ["BODHIS_BRICKS_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
 
 from fastapi.testclient import TestClient  # noqa: E402
 

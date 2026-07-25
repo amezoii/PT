@@ -26,13 +26,13 @@ _load_dotenv()
 REBRICKABLE_API_KEY = os.environ.get("REBRICKABLE_API_KEY", "").strip()
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "").strip()
 CLAUDE_MODEL = os.environ.get("CLAUDE_MODEL", "claude-opus-5").strip()
-DB_PATH = Path(os.environ.get("BRICKIDEAS_DB", ROOT / "brickideas.db"))
+DB_PATH = Path(os.environ.get("BODHIS_BRICKS_DB", ROOT / "bodhis_bricks.db"))
 HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8000"))
 
 # Offline mode serves a small bundled catalog instead of calling Rebrickable.
 # Turned on automatically when no API key is present.
-OFFLINE = os.environ.get("BRICKIDEAS_OFFLINE", "").lower() in {"1", "true", "yes"}
+OFFLINE = os.environ.get("BODHIS_BRICKS_OFFLINE", "").lower() in {"1", "true", "yes"}
 
 
 def rebrickable_enabled() -> bool:
